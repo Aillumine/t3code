@@ -22680,5 +22680,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "通信キャプチャ",
+  "5fcd33e807349779": "T3 Code を開くときにキャプチャを開始",
+  "cd2bdede5e8eadfc": "この Mac のみが対象です。オフにしても実行中のサービスは停止しません。プロキシ設定は変更されません。",
+  "78cd5ca8df0d815c": "データベースフォルダ",
+  "16b4c53c12aac779": "フォルダを選択",
+  "b35f3e01cce70c76": "リセット",
+  "dd59dae4391420f1": ["現在使用中のフォルダ：", ["_gt_1"]],
+  "a8d23009715ef26b": "新しいフォルダは MITMScope 制御サービスの再起動時に適用されます。既存のデータは元の場所に残ります。",
+  "b35667d689f36a33": "コンソールを開く",
+  "b72e8f72cbb9e9b3": "開始",
+  "282b6de3d00a6762": "MITMScope を更新できませんでした。サービスとフォルダの権限を確認してください。",
+  "67556377589c9d88": "この Mac の ~/.local/bin/t3-mitmscope に MITMScope ヘルパーへのリンクを作成してください。",
+  "9439f92e920dda82": "mitmproxy mitmscope ネットワーク プロキシ データベース フォルダ MCP"
 }

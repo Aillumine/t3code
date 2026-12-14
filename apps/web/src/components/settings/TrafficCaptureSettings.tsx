@@ -1,0 +1,174 @@
+import type {
+  DesktopBridge,
+  DesktopTrafficCaptureAction,
+  DesktopTrafficCaptureState,
+} from "@t3tools/contracts";
+import { useGT } from "gt-react";
+import { useEffect, useState } from "react";
+
+import { isMacPlatform } from "~/lib/utils";
+import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
+import { SettingsRow, SettingsSection } from "./settingsLayout";
+import { useSearchableSetting } from "./settingsSearch";
+
+const serviceName = "MITMScope";
+
+export function TrafficCaptureSettings() {
+  const request = window.desktopBridge?.trafficCapture;
+  if (!request || !isMacPlatform(navigator.platform)) return null;
+  return <CaptureControls request={request} />;
+}
+
+export function CaptureControls({
+  request,
+}: {
+  request: NonNullable<DesktopBridge["trafficCapture"]>;
+}) {
+  const gt = useGT();
+  const searchableSetting = useSearchableSetting();
+  const [state, setState] = useState<DesktopTrafficCaptureState | null>(null);
+  const [pending, setPending] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  // Read the local controller on mount. Discard responses from a previous settings page.
+  //
+  // 抓包服务独立于 T3 运行。进入设置时读取本机状态，忽略已关闭页面的响应。
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Query the native helper on mount.
+  useEffect(() => {
+    let active = true;
+    void request("status").then(
+      (current) => {
+        if (active) {
+          setState(current);
+          setPending(false);
+        }
+      },
+      () => {
+        if (active) {
+          setFailed(true);
+          setPending(false);
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [request]);
+
+  async function update(action: DesktopTrafficCaptureAction) {
+    setPending(true);
+    setFailed(false);
+    try {
+      const next = await request(action);
+      setState(next);
+      if (action === "start" && !next?.running) setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const switching = state?.activeDirectory && state.activeDirectory !== state.directory;
+  const autoStartLabel = gt`Start capture when T3 Code opens`;
+  const url = state?.url;
+  return (
+    <SettingsSection {...searchableSetting("traffic-capture")}>
+      <SettingsRow
+        devicePreference
+        title={serviceName}
+        description={
+          failed ? (
+            <span role="alert">{gt`Could not update MITMScope. Check the service and folder permissions.`}</span>
+          ) : state ? (
+            state.running ? (
+              gt`Running`
+            ) : (
+              gt`Stopped`
+            )
+          ) : pending ? (
+            gt`Loading`
+          ) : (
+            gt`Link the MITMScope helper at ~/.local/bin/t3-mitmscope on this Mac.`
+          )
+        }
+        control={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() => void update("status")}
+            >{gt`Refresh`}</Button>
+            {state && !state.running && !switching && (
+              <Button
+                size="sm"
+                disabled={pending}
+                onClick={() => void update("start")}
+              >{gt`Start`}</Button>
+            )}
+            {url && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void window.desktopBridge?.openExternal(url)}
+              >{gt`Open console`}</Button>
+            )}
+          </div>
+        }
+      />
+      {state && (
+        <>
+          <SettingsRow
+            devicePreference
+            title={autoStartLabel}
+            description={gt`This Mac only. Turning this off leaves the current service running. Proxy settings stay unchanged.`}
+            control={
+              <Switch
+                checked={state.autoStart}
+                disabled={pending}
+                aria-label={autoStartLabel}
+                onCheckedChange={(checked) => void update(checked ? "enable" : "disable")}
+              />
+            }
+          />
+          <SettingsRow
+            devicePreference
+            title={gt`Database folder`}
+            description={
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="font-mono text-foreground break-all">{state.directory}</span>
+                {switching && (
+                  <span
+                    role="status"
+                    className="break-all"
+                  >{gt`Currently using ${state.activeDirectory}`}</span>
+                )}
+                <span>{gt`The new folder takes effect when the MITMScope control service restarts. Existing data stays in place.`}</span>
+              </span>
+            }
+            control={
+              <div className="flex flex-wrap gap-2">
+                {state.customDirectory && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => void update("reset")}
+                  >{gt`Reset`}</Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => void update("directory")}
+                >{gt`Choose folder`}</Button>
+              </div>
+            }
+          />
+        </>
+      )}
+    </SettingsSection>
+  );
+}

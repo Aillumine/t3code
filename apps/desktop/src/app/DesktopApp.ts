@@ -14,6 +14,7 @@ import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import { installDesktopIpcHandlers } from "../ipc/DesktopIpcHandlers.ts";
+import * as DesktopTrafficCapture from "./DesktopTrafficCapture.ts";
 import * as DesktopAppActivation from "./DesktopAppActivation.ts";
 import * as DesktopAppIdentity from "./DesktopAppIdentity.ts";
 import * as DesktopClerk from "./DesktopClerk.ts";
@@ -449,6 +450,20 @@ const startup = Effect.gen(function* () {
   const backendStarted = yield* startLocalBackend.pipe(
     Effect.catchCause((cause) => fatalStartupCause("bootstrap", cause)),
   );
+  // A linked helper opts in to desktop startup. Its health check must never delay the window.
+  //
+  // 仅在已关联工具的桌面端后台启动，避免等待抓包服务而拖慢原来的窗口启动流程。
+  if (environment.isPackaged && !environment.isDevelopment && environment.platform === "darwin") {
+    yield* DesktopTrafficCapture.runHelper(environment.homeDirectory, "startup").pipe(
+      Effect.tap((state) =>
+        state?.autoStart
+          ? logStartupInfo("MITMScope startup", { running: state.running })
+          : Effect.void,
+      ),
+      Effect.catchCause(() => logBootstrapWarning("MITMScope startup failed")),
+      Effect.forkScoped,
+    );
+  }
   yield* previewPasskeys.configure;
   yield* Fiber.join(frontendStarted);
   yield* applicationMenu.configure;

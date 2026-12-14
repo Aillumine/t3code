@@ -25202,5 +25202,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "Захват трафика",
+  "5fcd33e807349779": "Начинать захват при открытии T3 Code",
+  "cd2bdede5e8eadfc": "Только на этом Mac. При отключении текущая служба продолжит работу. Настройки прокси не изменятся.",
+  "78cd5ca8df0d815c": "Папка базы данных",
+  "16b4c53c12aac779": "Выбрать папку",
+  "b35f3e01cce70c76": "Сбросить",
+  "dd59dae4391420f1": ["Сейчас используется: ", ["_gt_1"]],
+  "a8d23009715ef26b": "Новая папка будет использоваться после перезапуска службы управления MITMScope. Существующие данные останутся на месте.",
+  "b35667d689f36a33": "Открыть консоль",
+  "b72e8f72cbb9e9b3": "Запустить",
+  "282b6de3d00a6762": "Не удалось обновить MITMScope. Проверьте службу и права доступа к папке.",
+  "67556377589c9d88": "На этом Mac создайте ссылку на помощник MITMScope по пути ~/.local/bin/t3-mitmscope.",
+  "9439f92e920dda82": "mitmproxy mitmscope сеть прокси база данных папка MCP"
 }

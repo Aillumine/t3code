@@ -23414,5 +23414,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "Traffic capture",
+  "5fcd33e807349779": "Start capture when T3 Code opens",
+  "cd2bdede5e8eadfc": "This Mac only. Turning this off leaves the current service running. Proxy settings stay unchanged.",
+  "78cd5ca8df0d815c": "Database folder",
+  "16b4c53c12aac779": "Choose folder",
+  "b35f3e01cce70c76": "Reset",
+  "dd59dae4391420f1": ["Currently using ", ["_gt_1"]],
+  "a8d23009715ef26b": "The new folder takes effect when the MITMScope control service restarts. Existing data stays in place.",
+  "b35667d689f36a33": "Open console",
+  "b72e8f72cbb9e9b3": "Start",
+  "282b6de3d00a6762": "Could not update MITMScope. Check the service and folder permissions.",
+  "67556377589c9d88": "Link the MITMScope helper at ~/.local/bin/t3-mitmscope on this Mac.",
+  "9439f92e920dda82": "mitmproxy mitmscope network proxy database folder MCP"
 }

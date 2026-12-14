@@ -346,6 +346,25 @@ export const DesktopUpdateStateSchema = Schema.Struct({
   trackMismatch: Schema.optionalKey(Schema.Struct({ buildChannel: DesktopUpdateChannelSchema })),
 });
 
+export const DesktopTrafficCaptureAction = Schema.Literals([
+  "status",
+  "start",
+  "enable",
+  "disable",
+  "directory",
+  "reset",
+]);
+export type DesktopTrafficCaptureAction = typeof DesktopTrafficCaptureAction.Type;
+export const DesktopTrafficCaptureStateSchema = Schema.Struct({
+  autoStart: Schema.Boolean,
+  directory: Schema.NonEmptyString,
+  customDirectory: Schema.Boolean,
+  activeDirectory: Schema.NullOr(Schema.NonEmptyString),
+  running: Schema.Boolean,
+  url: Schema.NullOr(Schema.String.check(Schema.isPattern(/^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/))),
+});
+export type DesktopTrafficCaptureState = typeof DesktopTrafficCaptureStateSchema.Type;
+
 export const DesktopCliCommandStateSchema = Schema.Struct({
   supported: Schema.Boolean,
   installedPath: Schema.NullOr(Schema.String),
@@ -1270,6 +1289,9 @@ export interface DesktopBridge {
   /** With a version, installs only that downloaded build. */
   installUpdate: (expectedVersion?: string) => Promise<DesktopUpdateActionResult>;
   onUpdateState: (listener: (state: DesktopUpdateState) => void) => () => void;
+  trafficCapture?: (
+    action: DesktopTrafficCaptureAction,
+  ) => Promise<DesktopTrafficCaptureState | null>;
   cliCommand: {
     getState: () => Promise<DesktopCliCommandState>;
     install: () => Promise<DesktopCliCommandState>;

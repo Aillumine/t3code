@@ -211,6 +211,12 @@ fi
 INSTALLED_META="$(read_app_meta "$INSTALLED_APP")"
 IFS='|' read -r INSTALLED_VER INSTALLED_TEAM INSTALLED_COMMIT <<< "$INSTALLED_META"
 CURRENT_BRANCH="$(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD)"
+# The desktop updater supplies no branch override. Keep both supported local branches updateable.
+#
+# 桌面更新按钮不传分支参数。保留原有 Compose 分支检查，同时允许当前抓包集成分支。
+if [[ -z "${T3CODE_FEATURE_BRANCH:-}" && "$CURRENT_BRANCH" == "chengshuai/desktop-traffic-capture" ]]; then
+  FEATURE_BRANCH="$CURRENT_BRANCH"
+fi
 CURRENT_BASE="$(git -C "$REPO_DIR" describe --tags --abbrev=0 HEAD 2>/dev/null || echo unknown)"
 
 if [[ "$MODE" == "check" ]]; then
@@ -332,6 +338,7 @@ if [[ "$SKIP_TESTS" -eq 0 ]]; then
     apps/web/src/rightPanelStore.test.ts \
     apps/web/src/closedViewStore.test.ts \
     apps/web/src/reopenClosedView.test.ts \
+    apps/desktop/src/app/DesktopTrafficCapture.test.ts \
     apps/desktop/src/updates/LocalSyncUpdater.test.ts
 fi
 

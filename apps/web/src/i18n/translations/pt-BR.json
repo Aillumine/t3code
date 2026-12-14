@@ -23722,5 +23722,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "Captura de tráfego",
+  "5fcd33e807349779": "Iniciar a captura ao abrir o T3 Code",
+  "cd2bdede5e8eadfc": "Apenas neste Mac. Desativar esta opção mantém o serviço atual em execução. As configurações de proxy não mudam.",
+  "78cd5ca8df0d815c": "Pasta do banco de dados",
+  "16b4c53c12aac779": "Escolher pasta",
+  "b35f3e01cce70c76": "Redefinir",
+  "dd59dae4391420f1": ["Em uso: ", ["_gt_1"]],
+  "a8d23009715ef26b": "A nova pasta será usada quando o serviço de controle do MITMScope reiniciar. Os dados existentes permanecerão no local original.",
+  "b35667d689f36a33": "Abrir console",
+  "b72e8f72cbb9e9b3": "Iniciar",
+  "282b6de3d00a6762": "Não foi possível atualizar o MITMScope. Verifique o serviço e as permissões da pasta.",
+  "67556377589c9d88": "Neste Mac, crie um link para o auxiliar do MITMScope em ~/.local/bin/t3-mitmscope.",
+  "9439f92e920dda82": "mitmproxy mitmscope rede proxy banco de dados pasta MCP"
 }

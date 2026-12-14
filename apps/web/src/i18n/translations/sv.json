@@ -23555,5 +23555,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "Trafikinsamling",
+  "5fcd33e807349779": "Starta insamling när T3 Code öppnas",
+  "cd2bdede5e8eadfc": "Gäller bara denna Mac. Om du stänger av detta fortsätter den aktuella tjänsten att köras. Proxyinställningarna ändras inte.",
+  "78cd5ca8df0d815c": "Databasmapp",
+  "16b4c53c12aac779": "Välj mapp",
+  "b35f3e01cce70c76": "Återställ",
+  "dd59dae4391420f1": ["Använder nu: ", ["_gt_1"]],
+  "a8d23009715ef26b": "Den nya mappen används när kontrolltjänsten för MITMScope startas om. Befintliga data ligger kvar på samma plats.",
+  "b35667d689f36a33": "Öppna konsolen",
+  "b72e8f72cbb9e9b3": "Starta",
+  "282b6de3d00a6762": "Det gick inte att uppdatera MITMScope. Kontrollera tjänsten och mappens behörigheter.",
+  "67556377589c9d88": "Länka MITMScope-hjälpprogrammet till ~/.local/bin/t3-mitmscope på denna Mac.",
+  "9439f92e920dda82": "mitmproxy mitmscope nätverk proxy databas mapp MCP"
 }

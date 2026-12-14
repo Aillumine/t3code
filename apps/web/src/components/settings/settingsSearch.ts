@@ -1276,6 +1276,14 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("allow disable enable open drive preview tools sessions project override")],
   },
   {
+    id: "traffic-capture",
+    title: msg("Traffic capture"),
+    to: "/settings/devices",
+    desktopOnly: true,
+    macOnly: true,
+    searchTerms: [msg("mitmproxy mitmscope network proxy database folder MCP")],
+  },
+  {
     id: "device-sources",
     title: msg("Device sources"),
     to: "/settings/devices",

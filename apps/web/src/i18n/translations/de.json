@@ -23784,5 +23784,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "Netzwerkverkehr aufzeichnen",
+  "5fcd33e807349779": "Aufzeichnung beim Öffnen von T3 Code starten",
+  "cd2bdede5e8eadfc": "Nur auf diesem Mac. Beim Ausschalten läuft der aktuelle Dienst weiter. Die Proxy-Einstellungen bleiben unverändert.",
+  "78cd5ca8df0d815c": "Datenbankordner",
+  "16b4c53c12aac779": "Ordner wählen",
+  "b35f3e01cce70c76": "Zurücksetzen",
+  "dd59dae4391420f1": ["Derzeit verwendet: ", ["_gt_1"]],
+  "a8d23009715ef26b": "Beim nächsten Start des MITMScope-Steuerdiensts wird der neue Ordner verwendet. Vorhandene Daten bleiben am bisherigen Ort.",
+  "b35667d689f36a33": "Konsole öffnen",
+  "b72e8f72cbb9e9b3": "Starten",
+  "282b6de3d00a6762": "MITMScope konnte nicht aktualisiert werden. Prüfe den Dienst und die Ordnerberechtigungen.",
+  "67556377589c9d88": "Verknüpfe den MITMScope-Helfer auf diesem Mac unter ~/.local/bin/t3-mitmscope.",
+  "9439f92e920dda82": "mitmproxy mitmscope Netzwerk Proxy Datenbank Ordner MCP"
 }

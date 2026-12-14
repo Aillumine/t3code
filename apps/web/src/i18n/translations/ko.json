@@ -22513,5 +22513,18 @@
   "99eb7c93734525ba": "The Android preview job did not finish in time.",
   "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
   "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
-  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."],
+  "6d908cf58c0b2469": "트래픽 캡처",
+  "5fcd33e807349779": "T3 Code를 열 때 캡처 시작",
+  "cd2bdede5e8eadfc": "이 Mac에만 적용됩니다. 꺼도 현재 서비스는 계속 실행되며 프록시 설정은 바뀌지 않습니다.",
+  "78cd5ca8df0d815c": "데이터베이스 폴더",
+  "16b4c53c12aac779": "폴더 선택",
+  "b35f3e01cce70c76": "초기화",
+  "dd59dae4391420f1": ["현재 사용 중인 폴더: ", ["_gt_1"]],
+  "a8d23009715ef26b": "MITMScope 제어 서비스를 다시 시작하면 새 폴더가 적용됩니다. 기존 데이터는 원래 위치에 유지됩니다.",
+  "b35667d689f36a33": "콘솔 열기",
+  "b72e8f72cbb9e9b3": "시작",
+  "282b6de3d00a6762": "MITMScope를 업데이트할 수 없습니다. 서비스와 폴더 권한을 확인하세요.",
+  "67556377589c9d88": "이 Mac의 ~/.local/bin/t3-mitmscope에 MITMScope 도우미 링크를 만드세요.",
+  "9439f92e920dda82": "mitmproxy mitmscope 네트워크 프록시 데이터베이스 폴더 MCP"
 }
