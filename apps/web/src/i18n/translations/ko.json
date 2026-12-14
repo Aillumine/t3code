@@ -22526,5 +22526,7 @@
   "b72e8f72cbb9e9b3": "시작",
   "282b6de3d00a6762": "MITMScope를 업데이트할 수 없습니다. 서비스와 폴더 권한을 확인하세요.",
   "67556377589c9d88": "이 Mac의 ~/.local/bin/t3-mitmscope에 MITMScope 도우미 링크를 만드세요.",
-  "9439f92e920dda82": "mitmproxy mitmscope 네트워크 프록시 데이터베이스 폴더 MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope 네트워크 프록시 데이터베이스 폴더 MCP",
+  "a71276406c845d28": "별도 창에서 열기",
+  "aac2e84808fc71dd": "MITMScope를 열 수 없습니다. 설정에서 서비스를 확인하고 다시 시도하세요."
 }

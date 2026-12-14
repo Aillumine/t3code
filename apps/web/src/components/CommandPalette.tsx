@@ -66,6 +66,7 @@ import {
   ArrowLeftIcon,
   BotIcon,
   BugIcon,
+  ActivityIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -111,6 +112,7 @@ import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
+import { desktopTrafficCapture } from "../lib/desktopTrafficCapture";
 import { copyActiveReference } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
 import {
@@ -2028,6 +2030,19 @@ function OpenCommandPaletteDialog(props: {
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/workflows" });
+      },
+    });
+  }
+
+  if (desktopTrafficCapture()) {
+    actionItems.push({
+      kind: "action",
+      value: "action:traffic-capture",
+      searchTerms: ["mitmscope", "mitmproxy", "network", "traffic", "proxy"],
+      title: gt`Traffic capture`,
+      icon: <ActivityIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/traffic-capture" });
       },
     });
   }

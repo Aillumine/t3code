@@ -23427,5 +23427,7 @@
   "b72e8f72cbb9e9b3": "Start",
   "282b6de3d00a6762": "Could not update MITMScope. Check the service and folder permissions.",
   "67556377589c9d88": "Link the MITMScope helper at ~/.local/bin/t3-mitmscope on this Mac.",
-  "9439f92e920dda82": "mitmproxy mitmscope network proxy database folder MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope network proxy database folder MCP",
+  "a71276406c845d28": "Open in separate window",
+  "aac2e84808fc71dd": "Could not open MITMScope. Check the service in Settings and retry."
 }

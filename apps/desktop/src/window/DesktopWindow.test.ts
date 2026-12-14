@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { DesktopSnapShotId } from "@t3tools/contracts";
+import { DesktopSnapShotId, TRAFFIC_CAPTURE_PARTITION } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
@@ -18,6 +18,7 @@ vi.mock("electron", async (importOriginal) => ({
     fromPartition: vi.fn(() => ({
       getUserAgent: vi.fn(() => "Mozilla/5.0 Electron/41.5.0 t3code/1.2.3"),
       setPermissionRequestHandler: vi.fn(),
+      setPermissionCheckHandler: vi.fn(),
       setUserAgent: vi.fn(),
     })),
   },
@@ -846,6 +847,60 @@ describe("DesktopWindow", () => {
           );
         }).pipe(Effect.provide(layer));
       }),
+  );
+
+  it.effect("admits only the current console address without a desktop or preview preload", () =>
+    Effect.gen(function* () {
+      const host = makeFakeBrowserWindow();
+      const layer = layerTest({
+        window: host.window,
+        createCount: yield* Ref.make(0),
+        mainWindow: yield* Ref.make(Option.none<Electron.BrowserWindow>()),
+      });
+      yield* Effect.gen(function* () {
+        const service = yield* DesktopWindow.DesktopWindow;
+        yield* service.handleBackendReady(new URL("http://127.0.0.1:3773"));
+        const attach = host.webContentsListeners.get("will-attach-webview");
+        if (!attach) return yield* Effect.die("missing webview listener");
+        const src = "http://127.0.0.1:18765";
+        const request = { partition: TRAFFIC_CAPTURE_PARTITION, src };
+        const prefs: Electron.WebPreferences = { preload: "/tmp/unexpected.cjs" };
+        const event = { preventDefault: vi.fn() };
+        attach(event, prefs, request);
+        assert.equal(event.preventDefault.mock.calls.length, 1);
+        yield* service.prepareTrafficCapture(src, false);
+        attach(event, prefs, request);
+        assert.equal(event.preventDefault.mock.calls.length, 1);
+        assert.isUndefined(prefs.preload);
+        assert.isTrue(prefs.sandbox);
+        assert.isTrue(prefs.contextIsolation);
+        assert.isFalse(prefs.nodeIntegration);
+        yield* service.prepareTrafficCapture("http://127.0.0.1:20123", false);
+        attach(event, prefs, request);
+        assert.equal(event.preventDefault.mock.calls.length, 2);
+      }).pipe(Effect.provide(layer));
+    }),
+  );
+
+  it.effect("reuses an existing detached console when two opens overlap", () =>
+    Effect.gen(function* () {
+      const guest = makeFakeBrowserWindow();
+      const address = "http://127.0.0.1:18765";
+      vi.mocked(guest.window.webContents.getURL).mockReturnValue(address + "/");
+      const createCount = yield* Ref.make(0);
+      const layer = layerTest({
+        window: guest.window,
+        createCount,
+        mainWindow: yield* Ref.make(Option.none<Electron.BrowserWindow>()),
+      });
+      yield* Effect.gen(function* () {
+        const service = yield* DesktopWindow.DesktopWindow;
+        const open = service.prepareTrafficCapture(address, true);
+        yield* Effect.all([open, open], { concurrency: 2 });
+        assert.equal(yield* Ref.get(createCount), 1);
+        assert.deepEqual(guest.loadURL.mock.calls, [[address]]);
+      }).pipe(Effect.provide(layer));
+    }),
   );
 
   it.effect("opens safe off-origin renderer navigations in the system browser", () =>

@@ -22151,5 +22151,7 @@
   "b72e8f72cbb9e9b3": "启动",
   "282b6de3d00a6762": "无法更新 MITMScope，请检查服务状态和文件夹权限。",
   "67556377589c9d88": "请在本机将 MITMScope 助手链接到 ~/.local/bin/t3-mitmscope。",
-  "9439f92e920dda82": "mitmproxy mitmscope 网络 代理 抓包 数据库 目录 文件夹 MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope 网络 代理 抓包 数据库 目录 文件夹 MCP",
+  "a71276406c845d28": "在独立窗口中打开",
+  "aac2e84808fc71dd": "无法打开 MITMScope，请在设置中检查服务状态后重试。"
 }

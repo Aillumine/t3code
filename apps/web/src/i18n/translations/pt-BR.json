@@ -23735,5 +23735,7 @@
   "b72e8f72cbb9e9b3": "Iniciar",
   "282b6de3d00a6762": "Não foi possível atualizar o MITMScope. Verifique o serviço e as permissões da pasta.",
   "67556377589c9d88": "Neste Mac, crie um link para o auxiliar do MITMScope em ~/.local/bin/t3-mitmscope.",
-  "9439f92e920dda82": "mitmproxy mitmscope rede proxy banco de dados pasta MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope rede proxy banco de dados pasta MCP",
+  "a71276406c845d28": "Abrir em uma janela separada",
+  "aac2e84808fc71dd": "Não foi possível abrir o MITMScope. Verifique o serviço nas configurações e tente novamente."
 }

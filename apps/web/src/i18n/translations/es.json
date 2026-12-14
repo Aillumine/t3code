@@ -23727,5 +23727,7 @@
   "b72e8f72cbb9e9b3": "Iniciar",
   "282b6de3d00a6762": "No se pudo actualizar MITMScope. Comprueba el servicio y los permisos de la carpeta.",
   "67556377589c9d88": "Enlaza el asistente de MITMScope en ~/.local/bin/t3-mitmscope en este Mac.",
-  "9439f92e920dda82": "mitmproxy mitmscope red proxy base de datos carpeta MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope red proxy base de datos carpeta MCP",
+  "a71276406c845d28": "Abrir en otra ventana",
+  "aac2e84808fc71dd": "No se pudo abrir MITMScope. Comprueba el servicio en Ajustes y vuelve a intentarlo."
 }

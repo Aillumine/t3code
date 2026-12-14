@@ -15,9 +15,11 @@ import { msg } from "gt-i18n";
 import {
   type DatabaseMigrationProgress,
   type DesktopSnapShotEvent,
+  TRAFFIC_CAPTURE_PARTITION,
   DEFAULT_CLIENT_SETTINGS,
 } from "@t3tools/contracts";
 
+import * as TrafficCaptureViews from "./TrafficCaptureViews.ts";
 import * as DesktopAssets from "../app/DesktopAssets.ts";
 import * as DesktopClerk from "../app/DesktopClerk.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
@@ -154,6 +156,7 @@ export class DesktopWindow extends Context.Service<
       event: DesktopSnapShotEvent,
     ) => Effect.Effect<void, DesktopWindowError>;
     // Electron zoom roles target focused guests; zoomMain must always target the app.
+    readonly prepareTrafficCapture: TrafficCaptureViews.TrafficCaptureViews["prepare"];
     readonly zoomMain: (direction: MainWindowZoomDirection) => Effect.Effect<void>;
     /** Lets the app's next `window.open("about:blank", name)` become a thread pop-out window. */
     readonly allowThreadPopout: (name: string) => Effect.Effect<void>;
@@ -418,6 +421,7 @@ export const make = Effect.gen(function* () {
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
   const electronApp = yield* ElectronApp.ElectronApp;
   const rendererHistory = yield* DesktopRendererHistory.DesktopRendererHistory;
+  const trafficCapture = yield* TrafficCaptureViews.make;
   const backendReadyRef = yield* Ref.make(false);
   let backendHasStarted = false;
   let mainClosedDuringStartup = false;
@@ -654,6 +658,13 @@ export const make = Effect.gen(function* () {
       return Option.none();
     }
     window.webContents.on("will-attach-webview", (event, webPreferences, params) => {
+      // Keep the dedicated local console out of preview management and its browser session.
+      //
+      // 本机抓包页只走专用会话，其他网页仍由原有预览管理器检查。
+      if (params.partition === TRAFFIC_CAPTURE_PARTITION) {
+        if (!trafficCapture.allowGuest(params.src, webPreferences)) event.preventDefault();
+        return;
+      }
       if (
         typeof params.partition !== "string" ||
         !previewManager.isBrowserPartition(params.partition)
@@ -807,7 +818,8 @@ export const make = Effect.gen(function* () {
     installContextMenu(window, window.webContents);
     window.webContents.on("did-attach-webview", (_event, contents) => {
       installContextMenu(window, contents, true);
-      void runPromise(previewManager.prepareWebview(contents));
+      if (!trafficCapture.attachGuest(contents))
+        void runPromise(previewManager.prepareWebview(contents));
     });
 
     // Popups from every frame in this window arrive here without a caller, so only web links
@@ -1423,6 +1435,7 @@ export const make = Effect.gen(function* () {
         reveal: event.type === "started",
       });
     }),
+    prepareTrafficCapture: trafficCapture.prepare,
     zoomMain: Effect.fn("desktop.window.zoomMain")(function* (direction) {
       yield* Effect.annotateCurrentSpan({ direction });
       const window = yield* electronWindow.main;

@@ -346,7 +346,10 @@ export const DesktopUpdateStateSchema = Schema.Struct({
   trackMismatch: Schema.optionalKey(Schema.Struct({ buildChannel: DesktopUpdateChannelSchema })),
 });
 
+export const TRAFFIC_CAPTURE_PARTITION = "t3code-traffic-capture";
 export const DesktopTrafficCaptureAction = Schema.Literals([
+  "console",
+  "popout",
   "status",
   "start",
   "enable",

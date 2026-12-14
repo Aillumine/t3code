@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ActivityIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -6,6 +12,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
+import { desktopTrafficCapture } from "../../lib/desktopTrafficCapture";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { shortcutLabelForCommand } from "../../keybindings";
 import {
@@ -206,10 +213,12 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
 function SidebarUtilityItem({
   icon,
   label,
+  shortcut,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
+  shortcut?: string;
   onClick: () => void;
 }) {
   return (
@@ -220,7 +229,16 @@ function SidebarUtilityItem({
             {icon}
           </SidebarMenuButton>
         }
-        label={label}
+        label={
+          shortcut ? (
+            <span className="flex items-center gap-2">
+              {label}
+              <kbd>{shortcut}</kbd>
+            </span>
+          ) : (
+            label
+          )
+        }
       />
     </SidebarMenuItem>
   );
@@ -307,6 +325,17 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}
               onClick={handleUsageClick}
+            />
+          ) : null}
+          {desktopTrafficCapture() && !hiddenEntries.includes("trafficCapture") ? (
+            <SidebarUtilityItem
+              icon={<ActivityIcon />}
+              label={gt`Traffic capture`}
+              shortcut="⌥⌘T"
+              onClick={() => {
+                closeMobileSidebar();
+                void navigate({ to: "/traffic-capture" });
+              }}
             />
           ) : null}
         </>

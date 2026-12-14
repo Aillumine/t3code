@@ -307,6 +307,11 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
     registerNavigationHistoryCommands(router),
     registerWorkspaceFocusCommands(router),
     registerPullRequestsEscapeCommand(router),
+    registerMenuAction("open-traffic-capture", () => {
+      if (router.state.location.pathname !== "/traffic-capture") {
+        void router.navigate({ to: "/traffic-capture" });
+      }
+    }),
     registerMenuAction("open-settings", () => {
       if (!/^\/settings(\/|$)/.test(router.state.location.pathname))
         void router.navigate({ to: "/settings" });

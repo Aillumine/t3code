@@ -23834,5 +23834,7 @@
   "b72e8f72cbb9e9b3": "Démarrer",
   "282b6de3d00a6762": "Impossible de mettre à jour MITMScope. Vérifiez le service et les autorisations du dossier.",
   "67556377589c9d88": "Sur ce Mac, créez un lien vers l’assistant MITMScope à l’emplacement ~/.local/bin/t3-mitmscope.",
-  "9439f92e920dda82": "mitmproxy mitmscope réseau proxy base de données dossier MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope réseau proxy base de données dossier MCP",
+  "a71276406c845d28": "Ouvrir dans une fenêtre distincte",
+  "aac2e84808fc71dd": "Impossible d’ouvrir MITMScope. Vérifiez le service dans les réglages et réessayez."
 }

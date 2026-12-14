@@ -344,6 +344,20 @@ export const make = Effect.gen(function* () {
       {
         label: m(msg({ context: "menu bar title" })`View`),
         submenu: [
+          ...(environment.platform === "darwin"
+            ? [
+                {
+                  label: m(msg("Traffic capture")),
+                  accelerator: "Alt+Command+T",
+                  click: () =>
+                    runMenuEffect(
+                      "open-traffic-capture",
+                      dispatchMenuAction("open-traffic-capture"),
+                    ),
+                },
+                { type: "separator" as const },
+              ]
+            : []),
           /* Native reload/DevTools/zoom roles target focused guests; these commands must target the app. */
           {
             label: m(msg("Reload")),

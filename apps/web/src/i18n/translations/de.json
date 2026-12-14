@@ -23797,5 +23797,7 @@
   "b72e8f72cbb9e9b3": "Starten",
   "282b6de3d00a6762": "MITMScope konnte nicht aktualisiert werden. Prüfe den Dienst und die Ordnerberechtigungen.",
   "67556377589c9d88": "Verknüpfe den MITMScope-Helfer auf diesem Mac unter ~/.local/bin/t3-mitmscope.",
-  "9439f92e920dda82": "mitmproxy mitmscope Netzwerk Proxy Datenbank Ordner MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope Netzwerk Proxy Datenbank Ordner MCP",
+  "a71276406c845d28": "In separatem Fenster öffnen",
+  "aac2e84808fc71dd": "MITMScope konnte nicht geöffnet werden. Prüfe den Dienst in den Einstellungen und versuche es erneut."
 }

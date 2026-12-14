@@ -111,6 +111,7 @@ const layerDesktopWindow = (selectedAction: Deferred.Deferred<string>) =>
     prepareCaptureReveal: Effect.void,
     dispatchMenuAction: (action) => Deferred.succeed(selectedAction, action).pipe(Effect.asVoid),
     dispatchSnapShotEvent: () => Effect.void,
+    prepareTrafficCapture: () => Effect.void,
     allowThreadPopout: () => Effect.void,
     revealThreadPopout: () => Effect.void,
     threadPopout: () => Effect.succeedNone,
@@ -293,6 +294,25 @@ describe("DesktopApplicationMenu", () => {
       assert.equal(host.pasteAndMatchStyle.mock.calls.length, 2);
       assert.equal(guest.pasteAndMatchStyle.mock.calls.length, 0);
       assert.isFalse(yield* Deferred.isDone(selectedAction));
+    }),
+  );
+
+  it.effect("routes the macOS View shortcut to the capture page only on Mac", () =>
+    Effect.gen(function* () {
+      for (const platform of ["linux", "win32", "darwin"] as const) {
+        const selected = yield* Deferred.make<string>();
+        const template = yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
+        yield* configureMenu(selected, template, { platform });
+        const view = (yield* Deferred.await(template)).find((item) => item.label === "View");
+        if (!Array.isArray(view?.submenu)) throw new Error("Expected View menu");
+        const items = view.submenu.filter((item) => item.accelerator === "Alt+Command+T");
+        assert.lengthOf(items, platform === "darwin" ? 1 : 0);
+        if (platform !== "darwin") continue;
+        const item = items[0];
+        if (!item?.click) throw new Error("Missing capture action");
+        item.click({} as Electron.MenuItem, {} as Electron.BrowserWindow, {} as KeyboardEvent);
+        assert.equal(yield* Deferred.await(selected), "open-traffic-capture");
+      }
     }),
   );
 

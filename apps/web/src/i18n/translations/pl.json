@@ -25369,5 +25369,7 @@
   "b72e8f72cbb9e9b3": "Uruchom",
   "282b6de3d00a6762": "Nie udało się zaktualizować MITMScope. Sprawdź usługę i uprawnienia do folderu.",
   "67556377589c9d88": "Na tym Macu utwórz dowiązanie do programu pomocniczego MITMScope w ~/.local/bin/t3-mitmscope.",
-  "9439f92e920dda82": "mitmproxy mitmscope sieć proxy baza danych folder MCP"
+  "9439f92e920dda82": "mitmproxy mitmscope sieć proxy baza danych folder MCP",
+  "a71276406c845d28": "Otwórz w osobnym oknie",
+  "aac2e84808fc71dd": "Nie udało się otworzyć MITMScope. Sprawdź stan usługi w ustawieniach i spróbuj ponownie."
 }

@@ -3,10 +3,11 @@ import type {
   DesktopTrafficCaptureAction,
   DesktopTrafficCaptureState,
 } from "@t3tools/contracts";
+import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
-import { isMacPlatform } from "~/lib/utils";
+import { desktopTrafficCapture } from "~/lib/desktopTrafficCapture";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -15,8 +16,8 @@ import { useSearchableSetting } from "./settingsSearch";
 const serviceName = "MITMScope";
 
 export function TrafficCaptureSettings() {
-  const request = window.desktopBridge?.trafficCapture;
-  if (!request || !isMacPlatform(navigator.platform)) return null;
+  const request = desktopTrafficCapture();
+  if (!request) return null;
   return <CaptureControls request={request} />;
 }
 
@@ -72,7 +73,7 @@ export function CaptureControls({
 
   const switching = state?.activeDirectory && state.activeDirectory !== state.directory;
   const autoStartLabel = gt`Start capture when T3 Code opens`;
-  const url = state?.url;
+  const navigate = useNavigate();
   return (
     <SettingsSection {...searchableSetting("traffic-capture")}>
       <SettingsRow
@@ -108,11 +109,12 @@ export function CaptureControls({
                 onClick={() => void update("start")}
               >{gt`Start`}</Button>
             )}
-            {url && (
+            {state && (
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => void window.desktopBridge?.openExternal(url)}
+                disabled={pending}
+                onClick={() => void navigate({ to: "/traffic-capture" })}
               >{gt`Open console`}</Button>
             )}
           </div>

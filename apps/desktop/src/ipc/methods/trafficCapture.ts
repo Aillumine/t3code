@@ -7,6 +7,7 @@ import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import { runHelper } from "../../app/DesktopTrafficCapture.ts";
 import * as ElectronDialog from "../../electron/ElectronDialog.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
+import * as DesktopWindow from "../../window/DesktopWindow.ts";
 import * as IpcChannels from "../channels.ts";
 import { makeIpcMethod } from "../DesktopIpc.ts";
 
@@ -18,6 +19,17 @@ export const trafficCapture = makeIpcMethod({
     const environment = yield* DesktopEnvironment.DesktopEnvironment;
     if (environment.platform !== "darwin") return null;
     const home = environment.homeDirectory;
+    // Resolve both views against the live controller. The renderer never supplies a URL.
+    //
+    // 内嵌页面和独立窗口都重新获取当前控制台地址，避免沿用设置页缓存的旧端口。
+    if (action === "console" || action === "popout") {
+      const state = yield* runHelper(home, "console");
+      if (state?.url) {
+        const window = yield* DesktopWindow.DesktopWindow;
+        yield* window.prepareTrafficCapture(state.url, action === "popout");
+      }
+      return state;
+    }
     if (action !== "directory") return yield* runHelper(home, action);
     // The renderer can request a native picker but cannot supply an arbitrary write destination.
     //
