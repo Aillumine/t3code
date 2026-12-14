@@ -41,6 +41,7 @@ import * as IpcChannels from "../ipc/channels.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopSshEnvironment from "../ssh/DesktopSshEnvironment.ts";
 import * as DesktopUpdatePolicy from "./DesktopUpdatePolicy.ts";
+import * as LocalSyncUpdater from "./LocalSyncUpdater.ts";
 import {
   normalizeDesktopUpdateReleaseNotes,
   releaseNotesOfOfferedVersion,
@@ -411,6 +412,12 @@ export const make = Effect.gen(function* () {
   const mockUpdates = config.mockUpdates && policy.message === null;
 
   const appUpdateYmlConfigRef = yield* Ref.make<Option.Option<AppUpdateYmlConfig>>(Option.none());
+  const localSyncUpdaterRef = yield* Ref.make<
+    Option.Option<ElectronUpdater.ElectronUpdater["Service"]>
+  >(Option.none());
+  const activeUpdater = Ref.get(localSyncUpdaterRef).pipe(
+    Effect.map(Option.getOrElse(() => electronUpdater)),
+  );
   const activeUpdateActionRef = yield* Ref.make<Option.Option<UpdateAction>>(Option.none());
   const installRunningBackendsRef = yield* Ref.make<
     ReadonlyArray<DesktopBackendPool.DesktopBackendInstance>
@@ -489,10 +496,16 @@ export const make = Effect.gen(function* () {
           )
       : false;
 
-  const hasUpdateFeedConfig = Ref.get(appUpdateYmlConfigRef).pipe(
+  const hasUpdateFeedConfig = Effect.all([
+    Ref.get(appUpdateYmlConfigRef),
+    Ref.get(localSyncUpdaterRef),
+  ]).pipe(
     Effect.map(
-      (appUpdateYmlConfig) =>
-        Option.isSome(appUpdateYmlConfig) || mockUpdates || policy.feedUrl !== undefined,
+      ([appUpdateYmlConfig, localSyncUpdater]) =>
+        Option.isSome(appUpdateYmlConfig) ||
+        Option.isSome(localSyncUpdater) ||
+        mockUpdates ||
+        policy.feedUrl !== undefined,
     ),
   );
 
@@ -588,13 +601,14 @@ export const make = Effect.gen(function* () {
     channel: DesktopUpdateChannel,
   ) {
     yield* Effect.annotateCurrentSpan({ channel });
+    const updater = yield* activeUpdater;
     const allowsPrerelease = channel === "nightly";
-    yield* electronUpdater.setChannel(channel);
-    yield* electronUpdater.setAllowPrerelease(allowsPrerelease);
+    yield* updater.setChannel(channel);
+    yield* updater.setAllowPrerelease(allowsPrerelease);
     // An older build can lack migrations this one ran. Only a guarded track switch's own check
     // may offer one.
-    yield* electronUpdater.setAllowDowngrade(false);
-    yield* electronUpdater.setFullChangelog(allowsPrerelease);
+    yield* updater.setAllowDowngrade(false);
+    yield* updater.setFullChangelog(allowsPrerelease);
     yield* logUpdaterInfo("using update channel", {
       channel,
       allowPrerelease: allowsPrerelease,
@@ -606,10 +620,11 @@ export const make = Effect.gen(function* () {
   const runUpdaterCheck = Effect.fn("desktop.updates.runUpdaterCheck")(function* (
     allowDowngrade: boolean,
   ) {
-    const restoreDowngrade = yield* electronUpdater.allowDowngrade;
-    if (allowDowngrade) yield* electronUpdater.setAllowDowngrade(true);
-    return yield* electronUpdater.checkForUpdates.pipe(
-      Effect.ensuring(electronUpdater.setAllowDowngrade(restoreDowngrade).pipe(Effect.ignore)),
+    const updater = yield* activeUpdater;
+    const restoreDowngrade = yield* updater.allowDowngrade;
+    if (allowDowngrade) yield* updater.setAllowDowngrade(true);
+    return yield* updater.checkForUpdates.pipe(
+      Effect.ensuring(updater.setAllowDowngrade(restoreDowngrade).pipe(Effect.ignore)),
     );
   });
 
@@ -750,12 +765,13 @@ export const make = Effect.gen(function* () {
       if (state.status !== "available") {
         return { accepted: true, completed: false };
       }
+      const updater = yield* activeUpdater;
       yield* setState(reduceDesktopUpdateStateOnDownloadStart(state));
-      yield* electronUpdater.setDisableDifferentialDownload(
+      yield* updater.setDisableDifferentialDownload(
         isArm64HostRunningIntelBuild(environment.runtimeInfo),
       );
       yield* logUpdaterInfo("downloading update");
-      yield* electronUpdater.downloadUpdate;
+      yield* updater.downloadUpdate;
       return { accepted: true, completed: true };
     }).pipe(
       Effect.catchTags({
@@ -1024,7 +1040,8 @@ export const make = Effect.gen(function* () {
             ],
             { concurrency: "unbounded" },
           );
-          yield* electronUpdater.quitAndInstall({
+          const updater = yield* activeUpdater;
+          yield* updater.quitAndInstall({
             isSilent: true,
             isForceRunAfter: true,
           });
@@ -1411,6 +1428,34 @@ export const make = Effect.gen(function* () {
 
       const appUpdateYmlConfig = yield* readAppUpdateYml;
       yield* Ref.set(appUpdateYmlConfigRef, appUpdateYmlConfig);
+      const localSyncScriptPath =
+        Option.isNone(appUpdateYmlConfig) &&
+        !mockUpdates &&
+        policy.feedUrl === undefined &&
+        environment.platform === "darwin" &&
+        environment.isPackaged &&
+        !environment.isDevelopment
+          ? yield* LocalSyncUpdater.resolveScriptPath(
+              fileSystem,
+              environment.path,
+              environment.homeDirectory,
+            )
+          : Option.none<string>();
+      yield* Ref.set(
+        localSyncUpdaterRef,
+        Option.map(localSyncScriptPath, (scriptPath) =>
+          LocalSyncUpdater.make({
+            scriptPath,
+            currentVersion: environment.appVersion,
+            homeDirectory: environment.homeDirectory,
+          }),
+        ),
+      );
+      if (Option.isSome(localSyncScriptPath)) {
+        yield* logUpdaterInfo("using local sync updater", {
+          scriptPath: localSyncScriptPath.value,
+        });
+      }
 
       const notAppliedInstall = yield* readNotAppliedInstall;
       if (Option.isSome(notAppliedInstall.version)) {
@@ -1462,10 +1507,11 @@ export const make = Effect.gen(function* () {
       }
       yield* Ref.set(updaterConfiguredRef, true);
 
-      yield* electronUpdater.setAutoDownload(false);
-      yield* electronUpdater.setAutoInstallOnAppQuit(false);
+      const updater = yield* activeUpdater;
+      yield* updater.setAutoDownload(false);
+      yield* updater.setAutoInstallOnAppQuit(false);
       yield* applyAutoUpdaterChannel(settings.updateChannel);
-      yield* electronUpdater.setDisableDifferentialDownload(
+      yield* updater.setDisableDifferentialDownload(
         isArm64HostRunningIntelBuild(environment.runtimeInfo),
       );
 
@@ -1475,26 +1521,26 @@ export const make = Effect.gen(function* () {
         );
       }
 
-      yield* electronUpdater.on("checking-for-update", () => {
+      yield* updater.on("checking-for-update", () => {
         runEffect(
           logUpdaterInfo("looking for updates").pipe(
             Effect.withSpan("desktop.updates.handleCheckingForUpdate"),
           ),
         );
       });
-      yield* electronUpdater.on("update-available", (info: unknown) => {
+      yield* updater.on("update-available", (info: unknown) => {
         runEffect(handleUpdateAvailable(info));
       });
-      yield* electronUpdater.on("update-not-available", () => {
+      yield* updater.on("update-not-available", () => {
         runEffect(handleUpdateNotAvailable);
       });
-      yield* electronUpdater.on("error", (error: unknown) => {
+      yield* updater.on("error", (error: unknown) => {
         runEffect(handleUpdaterError(error));
       });
-      yield* electronUpdater.on("download-progress", (progress: unknown) => {
+      yield* updater.on("download-progress", (progress: unknown) => {
         runEffect(handleDownloadProgress(progress));
       });
-      yield* electronUpdater.on("update-downloaded", (info: unknown) => {
+      yield* updater.on("update-downloaded", (info: unknown) => {
         runEffect(handleUpdateDownloaded(info));
       });
 
