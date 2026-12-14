@@ -15867,7 +15867,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -23262,5 +23271,289 @@
   "020d18c320e5dd3f": "Flytta ned",
   "f706aecb14cff5d5": ["Indata: ", ["tokens"], ", ", ["cached"], " cachade"],
   "4dfea773d58f15a8": ["Indata: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Utdata: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Utdata: ", ["tokens"]],
+  "b4d073a160d64411": "Compose Preview is only available from a project thread.",
+  "d171a7b8b2575a88": "Compose Preview",
+  "8b3a577f25d1f678": "Render Jetpack Compose previews and audit their layout.",
+  "3eeee5ff945118ce": "The recording was empty.",
+  "0c760de6b56e79c0": "Comparison recording saved",
+  "f700ee333ffe1666": "Couldn't save the comparison recording",
+  "6ce1c5d5a6fdfa7c": "Recording stops in one minute",
+  "619a2384f27f41a5": "Comparison recordings are limited to ten minutes.",
+  "33be47c1fc5e8e33": "Couldn't start the comparison recording",
+  "f93da03652b8fe10": "Copied to clipboard",
+  "b208a3dbeb535b76": "Couldn't copy to the clipboard",
+  "fc1578caeb5d7d8d": "Comparison recording needs Chrome or Edge in this build. Open T3 Code in one of them to record.",
+  "5d756432ab75a9c5": "This browser can't record a tab. Use Chrome or Edge to record comparisons.",
+  "9179901c9df450a9": "Start comparison recording",
+  "790ef229ff56b524": "Start comparison recording",
+  "534eea2e34716d76": "Stop recording",
+  "ff8d61295932b3d1": "Saving to the environment…",
+  "6ae68ce126ea5bb8": "Converted to MP4",
+  "df949e5714f78a25": [
+    "Couldn't save it on the environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". The download still works."
+  ],
+  "afb8bba375e0ff0e": "Copy path",
+  "816af32aecbb44b8": "H5 overlay opacity",
+  "11b7e049305fd24d": "Swap layers",
+  "f9ab6628ca80f400": "Interact with H5",
+  "da688b33db196400": "H5 opacity",
+  "7c50e78584e97cef": "Swap layers",
+  "8891c9fa5e914bdb": "Interact with H5",
+  "df81423c6cad431e": "H5",
+  "ecb614f56ed54200": "Android",
+  "bc4f01ff3b6d1be9": "Compose",
+  "1600f944588345db": [
+    "H5 · ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "dp"
+  ],
+  "c3be95c1160527ae": [
+    "Compose · ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "dp"
+  ],
+  "14299257ab100ce6": [
+    "Width differs from H5 by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "dp"
+  ],
+  "fe563613652d1620": "Choose an H5 page to compare.",
+  "98a07c212bac288e": "Couldn't import the background",
+  "e069d4f911e158c9": ["Imported ", ["drawableRef"]],
+  "3cd770ccc7fd6276": "Debug builds only. Release builds stay unchanged.",
+  "a619d98052770e1f": "Couldn't delete the background",
+  "221368c1952632e7": ["Deleted ", ["fileName"]],
+  "c2226cc653322d82": [["fileName"], " was already gone"],
+  "cfb6e5f83d5084c3": "This session can't write files on this environment.",
+  "1854c33b1a4a5b73": "Debug background images",
+  "e82efa95ed47efe3": "Reload debug backgrounds",
+  "796e3352e0d44555": "Copy painterResource",
+  "a132ea5e51a516dc": "Send to thread",
+  "dda0b75fc5854fda": "Delete",
+  "18bc88c3e4a4390c": "Debug bg",
+  "5a43e3978043db8a": "H5 prototype URL",
+  "0e9e3faed5e81e38": "Scan source",
+  "44c91d018c870920": "Use as H5 compare URL",
+  "e32b2ddf74b0eff1": [
+    "Scan active demo ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "a92ce960fd7675fe": "Background candidates",
+  "8661fb32c7927886": "Scanning the page's HTML, CSS and scripts…",
+  "673e6d08922a63b1": "No background images found in this page's source.",
+  "5497d566b55a8502": "Top match",
+  "865e9acfba8b4dd6": "Android resource name",
+  "7ad56d2e64d1e856": "Import to Debug",
+  "a706d3aacf4d63df": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Excluded from Release builds"
+  ],
+  "75256d681277e8b6": "Imported debug backgrounds",
+  "aab0a4db5c5ea9c3": [
+    "Nothing in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " yet."
+  ],
+  "06e2b3f24bf8afd7": "Android device",
+  "3d75e97eaac0d8e2": "No running Android device",
+  "a860a53bf2837a5c": "Looking for devices",
+  "5ba4224cd9d15dbf": "Start an emulator or connect a phone in the Device tab.",
+  "61d40bfde2eaca82": "Open Device tab",
+  "3b017c7990fd34be": [
+    "Android · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "85a498a3ece4aac2": "Choose the H5 page",
+  "02c1f5690a253457": "Reload handoff demos",
+  "447affdfaa8d6e52": "Choose H5 page",
+  "d39d8a8a20b4dc4a": "Design handoff",
+  "06a865dbc1a244b8": "No HTML demos in this folder yet.",
+  "b0d5b86da381ac54": [
+    "Put H5 demos in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to compare them here."
+  ],
+  "55d3941015360db6": "Page URL",
+  "85dce58cc95211df": "Show",
+  "35fb8e242d87fcb3": "Enter a full http:// or https:// address.",
+  "68bdb112c6074dfb": "Clear H5 page",
+  "e92555911b8b475d": "width",
+  "79cb16291034c905": "height",
+  "89578ea78ec6b83e": "left",
+  "0b45cc53e7e9acea": "top",
+  "4b4fc3611fcb96bb": "right",
+  "67459546b349a214": "bottom",
+  "7407c09e332fc232": "gap",
+  "a086f2608a74aa32": "Inspector view",
+  "df7e7c47e62a179e": "Component tree",
+  "8d9fd4edaf04990f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more node is not listed."],
+        "other": [["count"], " more nodes are not listed."]
+      }
+    ]
+  ],
+  "0a3943e7adb55310": [
+    "Off the 4dp grid:",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2a6293f2563fe958": [
+    "Touch target ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "×",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " is under 48×48dp"
+  ],
+  "f6ecc03f2b2092fb": "By name",
+  "860f53fdb9e0a4cd": "Inspector",
+  "ebfaf657957acf90": [
+    "Issues ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "54bf205fe01f6253": "Tree",
+  "210b9a8eabd04899": "No layout issues: every size, offset and gap is on the 4dp grid.",
+  "49948ea7600c4c58": "The scan was cancelled.",
+  "9aee266f8bce303d": "Couldn't list previews.",
+  "9270c264e64c654b": "Render daemon released",
+  "dee83dcbae14295b": "No render daemon was running",
+  "934b077833026cfa": "Couldn't release the render daemon",
+  "be07a74ab6709ba3": "Gradle module",
+  "2e4b3c6f61b069c8": "Render again",
+  "2f24738d75dab448": "Rescan previews",
+  "3d7bbc303ccd2dd1": "More actions",
+  "f44f9417b507052d": "View mode",
+  "46dc6082fbbbedb2": "Audit",
+  "3209db2d77f23810": "Fit to window",
+  "5a5e7e23b2389c92": "Compare H5 with",
+  "a2b301b45b43062f": "The first render downloads the Compose renderer (about 279 MB) and starts a Gradle daemon. Later renders take seconds.",
+  "622abdd9ef3a217c": "Rescan modules",
+  "de55bf7131dd5f62": "Copy FQN",
+  "3769df28e75de7f9": "Release render daemon",
+  "b7b29f8102163193": "Couldn't check this workspace",
+  "e197ba602a017226": "Looking for Android modules",
+  "4aef458f3d15d85c": "No Android module here",
+  "e551de706c3b02b0": "This Gradle build has no Android application or library module.",
+  "417042b70e705bca": "Compose Preview needs a Gradle project with an Android module.",
+  "f7a68f856105a69f": "Scan again",
+  "5dc2583e6ba31fd2": "Install the android CLI",
+  "b68545d60be43d59": [
+    "Compose Preview renders with the ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " command-line tool on the machine running this environment. Install it, then scan again."
+  ],
+  "4be21f23dcb4adc3": "Finding @Preview functions",
+  "248da870f811c061": "No @Preview functions",
+  "b5c09cd5fd7bd963": [
+    "Nothing in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is annotated with ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "f6b2c149e7ece25f": "Choose a preview",
+  "bc3f4edc933bd651": "Pick a @Preview above to render it on this environment.",
+  "f69f2ecee1f8801b": "Side by side",
+  "2e1e3cf30d39165a": "Overlay",
+  "5f6f945bcbdb9943": "Inspect",
+  "2c6723fb228f007b": "Audit",
+  "6757abfca1b3fbe3": "Compose @Preview",
+  "26f9467ea09a6f0c": "Android device",
+  "10a6f4eda723b6d7": [
+    "Rendering ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "d88109318b214f80": [
+    "Missing on this environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "98938464d4f6b548": "Render failed",
+  "d87e936d07af60a3": "Render cancelled",
+  "b6867cb9c4739c62": "Render again",
+  "9a54f05b06a39a37": [
+    "Scanning ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " for previews"
+  ],
+  "ea56e68249e36940": "Choose a preview",
+  "18e91f85de7f9fb3": "Search previews",
+  "d5b680b57724f530": "Changed",
+  "e2fb20ffcf133b45": "Changed files",
+  "02d1d57f72c544b1": "All previews",
+  "cafd88a1bbafb30f": "No previews match.",
+  "3c61db85de25a1f5": "Rendered Compose preview",
+  "168a5136f5d517b1": "Rendered with errors",
+  "18440884c379c567": "The renderer returned no image and no details.",
+  "b3d598702efb0074": "Stack trace",
+  "32182e30d4d10280": "Send to thread",
+  "99741348a6daebf3": "Canvas 2D is unavailable in this browser.",
+  "2be7089e7cc725a7": "Screen recording is unavailable here.",
+  "ffd02575498e4ad1": "The shared tab has no video.",
+  "99eb7c93734525ba": "The Android preview job did not finish in time.",
+  "904a642e096f97dd": ["Unexpected preview artifact path ", ["path"]],
+  "5ded572a8bd63cf7": ["The preview artifact returned HTTP ", ["status"], "."],
+  "e3d61f2daa29c04b": ["Saving the recording returned HTTP ", ["status"], "."]
 }

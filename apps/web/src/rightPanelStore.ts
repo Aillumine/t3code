@@ -27,6 +27,7 @@ const RIGHT_PANEL_KINDS = [
   "file",
   "preview",
   "device",
+  "android-preview",
   "terminal",
   "pull-request",
   "pull-requests",
@@ -53,6 +54,7 @@ export type RightPanelSurface =
   | { id: `browser:${string}`; kind: "preview"; resourceId: string }
   | { id: "browser:new"; kind: "preview"; resourceId: null }
   | { id: "device" | `device:${string}`; kind: "device"; target?: DeviceTabTarget; title?: string }
+  | { id: "android-preview"; kind: "android-preview" }
   | {
       id: `terminal:${string}`;
       kind: "terminal";
@@ -176,6 +178,8 @@ export interface ThreadRightPanelState {
   proactiveDiffTurnId?: RunId;
   proactiveSubagentsKey?: string;
   proactivePullRequestsKey?: string;
+  /** Set once Compose Preview was offered, so a closed tab stays closed. */
+  proactiveAndroidPreviewOffered?: true;
 }
 
 export interface ThreadPanelVisibility {
@@ -206,6 +210,11 @@ interface RightPanelStoreState {
     expectedUserActionRevision: number,
     activateExisting?: boolean,
   ) => boolean;
+  /**
+   * Adds the Compose Preview tab once per thread without opening the panel or taking focus.
+   * False when it was offered before.
+   */
+  offerAndroidPreview: (ref: ScopedThreadRef) => boolean;
   open: (
     ref: ScopedThreadRef,
     kind: Exclude<
@@ -353,6 +362,8 @@ const singletonSurface = (
       return { id: "subagents", kind };
     case "device":
       return { id: "device", kind };
+    case "android-preview":
+      return { id: "android-preview", kind };
   }
 };
 
@@ -527,7 +538,8 @@ const updateThreadStateMap = (
     !next.dismissedDeviceSurfaceIds?.length &&
     next.proactiveDiffTurnId === undefined &&
     next.proactiveSubagentsKey === undefined &&
-    next.proactivePullRequestsKey === undefined
+    next.proactivePullRequestsKey === undefined &&
+    next.proactiveAndroidPreviewOffered === undefined
   ) {
     if (!(threadKey in byThreadKey)) return byThreadKey;
     const { [threadKey]: _removed, ...rest } = byThreadKey;
@@ -932,6 +944,9 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                   ...(typeof validThreadState?.proactivePullRequestsKey === "string"
                     ? { proactivePullRequestsKey: validThreadState.proactivePullRequestsKey }
                     : {}),
+                  ...(validThreadState?.proactiveAndroidPreviewOffered === true
+                    ? { proactiveAndroidPreviewOffered: true as const }
+                    : {}),
                   ...(Array.isArray(validThreadState?.dismissedDeviceSurfaceIds)
                     ? {
                         dismissedDeviceSurfaceIds:
@@ -1076,6 +1091,25 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
           }));
         });
         return opened;
+      },
+      offerAndroidPreview: (ref) => {
+        let offered = false;
+        set((state) => {
+          const current = selectThreadRightPanelState(state.byThreadKey, ref);
+          if (current.proactiveAndroidPreviewOffered) return state;
+          offered = !current.surfaces.some((surface) => surface.id === "android-preview");
+          return automaticUpdate(state, scopedThreadKey(ref), (thread) => ({
+            ...thread,
+            ...(offered
+              ? {
+                  surfaces: [...thread.surfaces, singletonSurface("android-preview")],
+                  activeSurfaceId: thread.activeSurfaceId ?? "android-preview",
+                }
+              : {}),
+            proactiveAndroidPreviewOffered: true,
+          }));
+        });
+        return offered;
       },
       open: (ref, kind) =>
         set((state) =>

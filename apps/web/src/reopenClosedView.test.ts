@@ -92,6 +92,23 @@ describe("reopenClosedView", () => {
     },
   );
 
+  it("restores a closed Compose Preview tab", async () => {
+    const panels = useRightPanelStore.getState();
+    panels.open(threadRef, "android-preview");
+    panels.closeSurface(threadRef, "android-preview");
+    const [entry] = useClosedViewStore.getState().entries;
+    expect(entry).toMatchObject({
+      kind: "panel-tab",
+      surface: { kind: "android-preview", id: "android-preview" },
+    });
+    expect(await reopenClosedView(entry!, { openPreview: vi.fn(), workspaceAvailable: true })).toBe(
+      true,
+    );
+    const state = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef);
+    expect(state.isOpen).toBe(true);
+    expect(state.activeSurfaceId).toBe("android-preview");
+  });
+
   it("recreates a server browser tab with its saved URL, viewport, profile, zoom and appearance, then selects its new ID", async () => {
     using _runtime = vi.spyOn(previewRuntime, "previewRuntimeFor").mockReturnValue("server");
     const openPreview = vi.fn(async () => AsyncResult.success({ ...snapshot, tabId: "new-tab" }));

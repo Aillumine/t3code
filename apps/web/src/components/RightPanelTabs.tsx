@@ -188,6 +188,8 @@ export interface RightPanelTabsProps {
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
+  /** Absent where Compose Preview is not offered (e.g. non-thread pages). */
+  onAddAndroidPreview?: (() => void) | undefined;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
@@ -199,6 +201,7 @@ export interface RightPanelTabsProps {
   pullRequestAvailable: boolean;
   pullRequestsAvailable: boolean;
   deviceAvailable: boolean;
+  androidPreviewAvailable?: boolean;
   subagentsAvailable?: boolean;
   subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
   sideChatAvailable?: boolean;
@@ -230,6 +233,7 @@ const SURFACE_DISABLED_REASONS = {
   pullRequest: msg("This thread's branch has no pull request yet."),
   pullRequests: msg("This thread has no linked items."),
   device: msg("Devices are only available from a thread."),
+  androidPreview: msg("Compose Preview is only available from a project thread."),
   subagents: msg("This thread has no subagents yet."),
   sideChat: msg("Side chats start after the first message."),
 } as const;
@@ -257,6 +261,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
   pullRequest: msg("No pull request on this branch yet."),
   pullRequests: msg("No linked items available."),
   device: msg("Available from a thread."),
+  androidPreview: msg("Available when a project is open."),
   subagents: msg("No subagents in this thread yet."),
   sideChat: msg("Available after the first message."),
 } as const;
@@ -382,6 +387,8 @@ function RightPanelEmptyState(props: {
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
+  /** Absent where Compose Preview is not offered. */
+  onAddAndroidPreview?: (() => void) | undefined;
   /** Absent where subagents are not offered. */
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
@@ -393,6 +400,7 @@ function RightPanelEmptyState(props: {
   pullRequestAvailable: boolean;
   pullRequestsAvailable: boolean;
   deviceAvailable: boolean;
+  androidPreviewAvailable: boolean;
   subagentsAvailable: boolean;
   sideChatAvailable: boolean;
   sideChatDisabledReason: string | null;
@@ -461,6 +469,19 @@ function RightPanelEmptyState(props: {
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddAndroidPreview
+      ? [
+          {
+            label: msg("Compose Preview"),
+            description: msg("Render Jetpack Compose previews and audit their layout."),
+            icon: AndroidIcon,
+            shortcut: "C",
+            available: props.androidPreviewAvailable,
+            disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.androidPreview),
+            onClick: props.onAddAndroidPreview,
+          },
+        ]
+      : []),
     ...(props.onAddSubagents
       ? [
           {
@@ -689,6 +710,8 @@ function surfaceTitle(
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
     case "device":
       return surface.title ?? surface.target?.name ?? resolve(msg("Device"));
+    case "android-preview":
+      return resolve(msg("Compose Preview"));
     case "thread":
       // Until the thread's own title loads.
       return resolve(msg("Thread"));
@@ -817,6 +840,8 @@ function SurfaceIcon({
       ) : (
         <Smartphone className="size-3 shrink-0" />
       );
+    case "android-preview":
+      return <AndroidIcon className="size-3 shrink-0" />;
   }
 }
 
@@ -1429,6 +1454,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       disabledReason: messages(SURFACE_DISABLED_REASONS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddAndroidPreview
+      ? [
+          {
+            label: msg("Compose Preview"),
+            icon: AndroidIcon,
+            shortcut: "C",
+            available: props.androidPreviewAvailable === true,
+            disabledReason: messages(SURFACE_DISABLED_REASONS.androidPreview),
+            onClick: props.onAddAndroidPreview,
+          },
+        ]
+      : []),
     ...(props.onAddSubagents
       ? [
           {
@@ -1993,6 +2030,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}
+            onAddAndroidPreview={props.onAddAndroidPreview}
             onAddSubagents={props.onAddSubagents}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}
@@ -2002,6 +2040,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             pullRequestAvailable={props.pullRequestAvailable}
             pullRequestsAvailable={props.pullRequestsAvailable}
             deviceAvailable={props.deviceAvailable}
+            androidPreviewAvailable={props.androidPreviewAvailable === true}
             subagentsAvailable={props.subagentsAvailable === true}
             sideChatAvailable={props.sideChatAvailable === true}
             sideChatDisabledReason={props.sideChatDisabledReason ?? null}

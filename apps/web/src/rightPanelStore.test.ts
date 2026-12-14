@@ -288,6 +288,49 @@ describe("rightPanelStore", () => {
     expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, refA)).toBe("diff");
   });
 
+  it("offers Compose Preview quietly once and keeps a closed tab closed across reload", async () => {
+    const store = useRightPanelStore.getState();
+    const surfaceIds = (ref: typeof refA) =>
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref).surfaces.map(
+        (surface) => surface.id,
+      );
+    store.openFile(refA, "src/app.ts");
+    store.close(refA);
+    const revision = store.getUserActionRevision(refA);
+
+    expect(store.offerAndroidPreview(refA)).toBe(true);
+    const offered = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA);
+    expect(offered.isOpen).toBe(false);
+    expect(offered.activeSurfaceId).toBe("file:src/app.ts");
+    expect(surfaceIds(refA)).toEqual(["file:src/app.ts", "android-preview"]);
+    expect(store.getUserActionRevision(refA)).toBe(revision);
+
+    expect(store.offerAndroidPreview(refB)).toBe(true);
+    expect(selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refB)).toEqual({
+      isOpen: false,
+      activeSurfaceId: "android-preview",
+      surfaces: [{ id: "android-preview", kind: "android-preview" }],
+      proactiveAndroidPreviewOffered: true,
+    });
+
+    store.closeSurface(refA, "android-preview");
+    await reloadRightPanelStore();
+    expect(store.offerAndroidPreview(refA)).toBe(false);
+    expect(surfaceIds(refA)).toEqual(["file:src/app.ts"]);
+
+    const { storage, name, version } = useRightPanelStore.persist.getOptions();
+    const persisted = await storage!.getItem(name!);
+    await storage!.setItem(name!, { ...persisted!, version: version! - 1 });
+    await reloadRightPanelStore();
+    expect(store.offerAndroidPreview(refA)).toBe(false);
+    expect(surfaceIds(refA)).toEqual(["file:src/app.ts"]);
+
+    store.open(refA, "android-preview");
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, refA)).toBe(
+      "android-preview",
+    );
+  });
+
   it("does not treat resource reconciliation as a manual choice", () => {
     const store = useRightPanelStore.getState();
     store.openFile(refA, "src/app.ts");

@@ -46,6 +46,11 @@ const DiffPanel = lazy(() => import("../DiffPanel"));
 const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
 );
+const AndroidPreviewPanel = lazy(() =>
+  import("../android/AndroidPreviewPanel").then((module) => ({
+    default: module.AndroidPreviewPanel,
+  })),
+);
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 const IssueDetailPanel = lazy(() => trackRequiredChunkLoad(loadIssueDetailPanel));
@@ -307,6 +312,17 @@ export function RightPanelSurfaceContent(props: {
               props.onCloseSurface(surface);
               useRightPanelStore.getState().show(threadRef);
             }}
+          />
+        </Suspense>
+      );
+    case "android-preview":
+      return (
+        <Suspense fallback={null}>
+          <AndroidPreviewPanel
+            key={scopedThreadKey(threadRef)}
+            threadRef={threadRef}
+            workspaceRoot={props.files.workspaceRoot}
+            composerDraftTarget={props.composerDraftTarget}
           />
         </Suspense>
       );

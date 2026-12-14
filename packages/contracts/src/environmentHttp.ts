@@ -1261,7 +1261,337 @@ class EnvironmentWebhooksHttpApi extends HttpApiGroup.make("webhooks")
   .add(HttpApiEndpoint.get("webhookGet", WEBHOOK_PATH, webhookEndpoint))
   .annotate(HttpApi.RedactedNames, { params: ["token"] }) {}
 
+export const AndroidPreviewModule = Schema.Struct({
+  id: Schema.String,
+  relativeDir: Schema.String,
+  kind: Schema.Literals(["application", "library"]),
+});
+export type AndroidPreviewModule = typeof AndroidPreviewModule.Type;
+
+export const AndroidPreviewModules = Schema.Struct({
+  isGradle: Schema.Boolean,
+  isAndroid: Schema.Boolean,
+  defaultModule: Schema.NullOr(Schema.String),
+  modules: Schema.Array(AndroidPreviewModule),
+  toolchain: Schema.Struct({
+    android: Schema.Boolean,
+    jdk: Schema.Boolean,
+    sdk: Schema.Boolean,
+    ffmpeg: Schema.Boolean,
+    androidVersion: Schema.optionalKey(Schema.String),
+  }),
+});
+export type AndroidPreviewModules = typeof AndroidPreviewModules.Type;
+
+const AndroidPreviewStrings = Schema.Record(Schema.String, Schema.String);
+export const AndroidPreviewEntry = Schema.Struct({
+  id: Schema.String,
+  methodFqn: Schema.String,
+  name: Schema.optionalKey(Schema.String),
+  previewParams: Schema.optionalKey(AndroidPreviewStrings),
+  sourcePath: Schema.optionalKey(Schema.String),
+  sourceLine: Schema.optionalKey(Schema.Int),
+  changed: Schema.Boolean,
+});
+export type AndroidPreviewEntry = typeof AndroidPreviewEntry.Type;
+
+export const AndroidPreviewList = Schema.Struct({
+  module: Schema.String,
+  previews: Schema.Array(AndroidPreviewEntry),
+  changedFiles: Schema.Array(Schema.String),
+  gitAvailable: Schema.Boolean,
+  scannedAt: Schema.String,
+  cached: Schema.Boolean,
+});
+export type AndroidPreviewList = typeof AndroidPreviewList.Type;
+
+export const AndroidPreviewRenderRequest = Schema.Struct({
+  threadId: ThreadId,
+  module: TrimmedNonEmptyString,
+  methodFqns: Schema.Array(
+    TrimmedNonEmptyString.check(
+      Schema.isMaxLength(1024),
+      Schema.isPattern(/^[^\s\0-][^\0]*\.[^\0.]+$/),
+    ),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(32), Schema.isUnique()),
+});
+export type AndroidPreviewRenderRequest = typeof AndroidPreviewRenderRequest.Type;
+
+export const AndroidPreviewRenderResult = Schema.Struct({
+  renderId: Schema.String,
+  module: Schema.String,
+  success: Schema.Boolean,
+  expiresAt: Schema.String,
+  durationMs: Schema.Number,
+  sourceFileMap: AndroidPreviewStrings,
+  results: Schema.Array(
+    Schema.Struct({
+      previewId: Schema.String,
+      methodFqn: Schema.String,
+      status: Schema.Literals(["ok", "partial", "error"]),
+      imageUrl: Schema.optionalKey(Schema.String),
+      componentTreeUrl: Schema.optionalKey(Schema.String),
+      width: Schema.optionalKey(Schema.Number),
+      height: Schema.optionalKey(Schema.Number),
+      densityDpi: Schema.optionalKey(Schema.Number),
+      issues: Schema.Array(
+        Schema.Struct({
+          severity: Schema.String,
+          type: Schema.optionalKey(Schema.String),
+          message: Schema.String,
+          stackTrace: Schema.optionalKey(Schema.String),
+        }),
+      ),
+    }),
+  ),
+});
+export type AndroidPreviewRenderResult = typeof AndroidPreviewRenderResult.Type;
+
+const AndroidPreviewPending = {
+  jobId: Schema.String,
+  state: Schema.Literals(["queued", "running"]),
+};
+const AndroidPreviewListPending = Schema.Struct({
+  ...AndroidPreviewPending,
+  kind: Schema.Literal("list"),
+});
+export const AndroidPreviewRenderResponse = Schema.Struct({
+  ...AndroidPreviewPending,
+  kind: Schema.Literal("render"),
+});
+export type AndroidPreviewRenderResponse = typeof AndroidPreviewRenderResponse.Type;
+
+const AndroidPreviewListed = { state: Schema.Literal("completed"), result: AndroidPreviewList };
+export const AndroidPreviewListResponse = Schema.Union([
+  AndroidPreviewListPending,
+  Schema.Struct(AndroidPreviewListed),
+]);
+export type AndroidPreviewListResponse = typeof AndroidPreviewListResponse.Type;
+
+const AndroidPreviewJobFields = { jobId: Schema.String, kind: Schema.Literals(["list", "render"]) };
+export const AndroidPreviewJob = Schema.Union([
+  Schema.Struct({ ...AndroidPreviewJobFields, state: AndroidPreviewPending.state }),
+  Schema.Struct({ ...AndroidPreviewListed, jobId: Schema.String, kind: Schema.Literal("list") }),
+  Schema.Struct({
+    jobId: Schema.String,
+    kind: Schema.Literal("render"),
+    state: Schema.Literal("completed"),
+    result: AndroidPreviewRenderResult,
+  }),
+  Schema.Struct({ ...AndroidPreviewJobFields, state: Schema.Literal("cancelled") }),
+  Schema.Struct({
+    ...AndroidPreviewJobFields,
+    state: Schema.Literal("failed"),
+    error: Schema.Struct({ code: Schema.String, message: Schema.String }),
+  }),
+]);
+export type AndroidPreviewJob = typeof AndroidPreviewJob.Type;
+
+export const AndroidPreviewHandoff = Schema.Struct({
+  available: Schema.Boolean,
+  rootLabel: Schema.String,
+  demos: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      title: Schema.String,
+      relativePath: Schema.String,
+      url: Schema.String,
+      expiresAt: Schema.String,
+    }),
+  ),
+});
+export type AndroidPreviewHandoff = typeof AndroidPreviewHandoff.Type;
+
+const previewUrlSource = Schema.Struct({
+  kind: Schema.Literal("url"),
+  url: TrimmedNonEmptyString.check(
+    Schema.isMaxLength(2048),
+    Schema.isPattern(/^https?:\/\//i),
+    Schema.makeFilter((url) => URL.canParse(url)),
+  ),
+});
+const previewDemoSource = { kind: Schema.Literal("demo"), demoId: TrimmedNonEmptyString };
+const previewModule = { threadId: ThreadId, module: TrimmedNonEmptyString };
+
+export const AndroidPreviewExtractBackgroundsRequest = Schema.Union([
+  previewUrlSource,
+  Schema.Struct(previewDemoSource),
+]);
+export type AndroidPreviewExtractBackgroundsRequest =
+  typeof AndroidPreviewExtractBackgroundsRequest.Type;
+
+export const AndroidPreviewExtractedBackgrounds = Schema.Struct({
+  sourceUrl: Schema.String,
+  pageTitle: Schema.optionalKey(Schema.String),
+  candidates: Schema.Array(
+    Schema.Struct({
+      url: Schema.String,
+      previewUrl: Schema.String,
+      fileName: Schema.String,
+      suggestedName: Schema.String,
+      kind: Schema.Literals(["preload", "hero-img", "css-bg", "img", "script"]),
+      reason: Schema.String,
+      score: Schema.Int,
+    }),
+  ),
+});
+export type AndroidPreviewExtractedBackgrounds = typeof AndroidPreviewExtractedBackgrounds.Type;
+
+export const AndroidPreviewImportDebugBackgroundRequest = Schema.Struct({
+  ...previewModule,
+  source: Schema.Union([
+    previewUrlSource,
+    Schema.Struct({ ...previewDemoSource, relativePath: TrimmedNonEmptyString }),
+  ]),
+  resourceName: TrimmedNonEmptyString,
+});
+export type AndroidPreviewImportDebugBackgroundRequest =
+  typeof AndroidPreviewImportDebugBackgroundRequest.Type;
+
+export const AndroidPreviewDebugBackground = Schema.Struct({
+  resourceName: Schema.String,
+  fileName: Schema.String,
+  relativePath: Schema.String,
+  drawableRef: Schema.String,
+  mimeType: Schema.String,
+  sizeBytes: Schema.Int,
+  width: Schema.optionalKey(Schema.Int),
+  height: Schema.optionalKey(Schema.Int),
+});
+export type AndroidPreviewDebugBackground = typeof AndroidPreviewDebugBackground.Type;
+
+export const AndroidPreviewDebugBackgroundList = Schema.Struct({
+  module: Schema.String,
+  directoryRelativePath: Schema.String,
+  items: Schema.Array(AndroidPreviewDebugBackground),
+});
+export type AndroidPreviewDebugBackgroundList = typeof AndroidPreviewDebugBackgroundList.Type;
+
+export const AndroidPreviewDeleteDebugBackgroundRequest = Schema.Struct({
+  ...previewModule,
+  fileName: TrimmedNonEmptyString,
+});
+export type AndroidPreviewDeleteDebugBackgroundRequest =
+  typeof AndroidPreviewDeleteDebugBackgroundRequest.Type;
+
+export const AndroidPreviewRecording = Schema.Struct({
+  path: Schema.String,
+  directory: Schema.String,
+  fileName: Schema.String,
+  mimeType: Schema.String,
+  sizeBytes: Schema.Number,
+  transcoded: Schema.Boolean,
+  warnings: Schema.Array(Schema.String),
+});
+export type AndroidPreviewRecording = typeof AndroidPreviewRecording.Type;
+
+export class AndroidPreviewNotFound extends Schema.TaggedError<AndroidPreviewNotFound>()(
+  "AndroidPreviewNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+export class AndroidPreviewQueueFull extends Schema.TaggedError<AndroidPreviewQueueFull>()(
+  "AndroidPreviewQueueFull",
+  {},
+  { httpApiStatus: 429 },
+) {}
+
+const previewRead = {
+  headers: OptionalBearerHeaders,
+  error: [...EnvironmentScopedOperationErrors, AndroidPreviewNotFound],
+} as const;
+const previewStart = {
+  ...previewRead,
+  error: [...previewRead.error, AndroidPreviewQueueFull],
+} as const;
+const previewJob = { ...previewRead, params: Schema.Struct({ jobId: TrimmedNonEmptyString }) };
+const previewBackground = {
+  ...previewRead,
+  error: [...previewRead.error, EnvironmentHttpBadRequestError],
+} as const;
+class AndroidPreviewHttpApi extends HttpApiGroup.make("androidPreview")
+  .add(
+    HttpApiEndpoint.get("modules", "/api/android-preview/modules", {
+      ...previewRead,
+      query: { threadId: ThreadId },
+      success: AndroidPreviewModules,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("list", "/api/android-preview/list", {
+      ...previewStart,
+      query: {
+        threadId: ThreadId,
+        module: TrimmedNonEmptyString,
+        refresh: Schema.optionalKey(Schema.Literals(["true", "false"])),
+      },
+      success: AndroidPreviewListResponse,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("render", "/api/android-preview/render", {
+      ...previewStart,
+      payload: AndroidPreviewRenderRequest,
+      success: AndroidPreviewRenderResponse,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("job", "/api/android-preview/jobs/:jobId", {
+      ...previewJob,
+      success: AndroidPreviewJob,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("cancel", "/api/android-preview/jobs/:jobId/cancel", {
+      ...previewJob,
+      success: Schema.Struct({ cancelled: Schema.Boolean }),
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("release", "/api/android-preview/release", {
+      headers: OptionalBearerHeaders,
+      error: [...EnvironmentScopedOperationErrors, EnvironmentHttpConflictError],
+      success: Schema.Struct({ released: Schema.Boolean }),
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("handoff", "/api/android-preview/handoff", {
+      headers: OptionalBearerHeaders,
+      error: EnvironmentScopedOperationErrors,
+      success: AndroidPreviewHandoff,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("extractBackgrounds", "/api/android-preview/handoff/extract-backgrounds", {
+      ...previewBackground,
+      payload: AndroidPreviewExtractBackgroundsRequest,
+      success: AndroidPreviewExtractedBackgrounds,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("importDebugBackground", "/api/android-preview/debug-backgrounds/import", {
+      ...previewBackground,
+      payload: AndroidPreviewImportDebugBackgroundRequest,
+      success: AndroidPreviewDebugBackground,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("listDebugBackgrounds", "/api/android-preview/debug-backgrounds", {
+      ...previewBackground,
+      query: previewModule,
+      success: AndroidPreviewDebugBackgroundList,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("removeDebugBackground", "/api/android-preview/debug-backgrounds/delete", {
+      ...previewBackground,
+      payload: AndroidPreviewDeleteDebugBackgroundRequest,
+      success: Schema.Struct({ deleted: Schema.Boolean }),
+    }).middleware(EnvironmentAuthenticatedAuth),
+  ) {}
+
 export class EnvironmentHttpApi extends HttpApi.make("environment")
+  .add(AndroidPreviewHttpApi)
   .add(EnvironmentMetadataHttpApi)
   .add(EnvironmentAuthHttpApi)
   .add(EnvironmentMcpOAuthHttpApi)

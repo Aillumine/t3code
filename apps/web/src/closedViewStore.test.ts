@@ -44,6 +44,23 @@ describe("closedViewStore", () => {
     expect(useClosedViewStore.getState().entries.map((entry) => entry.id)).toEqual([publicId]);
   });
 
+  it("keeps a closed Compose Preview tab restorable after reload", async () => {
+    const id = useClosedViewStore.getState().remember({
+      kind: "panel-tab",
+      threadRef: refA,
+      surface: { kind: "android-preview", id: "android-preview" },
+    });
+    await useClosedViewStore.persist.rehydrate();
+    expect(useClosedViewStore.getState().entries).toEqual([
+      {
+        id,
+        kind: "panel-tab",
+        threadRef: refA,
+        surface: { kind: "android-preview", id: "android-preview" },
+      },
+    ]);
+  });
+
   it("removes private metadata and malformed entries from history saved by earlier versions", async () => {
     const store = useClosedViewStore.getState();
     const sideChatId = store.remember({
