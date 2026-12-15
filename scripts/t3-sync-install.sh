@@ -120,14 +120,18 @@ resolve_latest_stable_tag() {
     | tail -n 1
 }
 
+is_t3_running() {
+  ps -axo comm= | grep -Eq '/Contents/MacOS/T3 Code \(Beta\)$'
+}
+
 quit_t3_gracefully() {
-  if ! pgrep -x "T3 Code (Beta)" >/dev/null 2>&1; then
+  if ! is_t3_running; then
     return 0
   fi
   log "Requesting T3 Code (Beta) to quit gracefully..."
   osascript -e 'tell application "T3 Code (Beta)" to quit' >/dev/null 2>&1 || true
   local waited=0
-  while pgrep -x "T3 Code (Beta)" >/dev/null 2>&1; do
+  while is_t3_running; do
     sleep 0.5
     waited=$((waited + 1))
     if [[ "$waited" -ge 40 ]]; then
@@ -136,6 +140,21 @@ quit_t3_gracefully() {
   done
   # Brief pause so SQLite WAL / file locks finish flushing
   sleep 1
+}
+
+ensure_t3_connect_env() {
+  if [[ -f "$REPO_DIR/.env" || -f "$REPO_DIR/.env.local" ]]; then
+    return 0
+  fi
+  if [[ -n "${T3CODE_CLERK_PUBLISHABLE_KEY:-}" && -n "${T3CODE_CLERK_JWT_TEMPLATE:-}" && -n "${T3CODE_RELAY_URL:-}" ]]; then
+    return 0
+  fi
+  if [[ -f "$REPO_DIR/.env.example" ]]; then
+    log "No .env/.env.local found; copying .env.example -> .env to enable T3 Connect..."
+    cp "$REPO_DIR/.env.example" "$REPO_DIR/.env"
+  else
+    log "WARNING: Neither .env nor .env.example found; build will omit T3 Connect public configuration."
+  fi
 }
 
 install_app_bundle() {
@@ -334,6 +353,8 @@ if [[ "$SKIP_TESTS" -eq 0 ]]; then
     apps/web/src/reopenClosedView.test.ts \
     apps/desktop/src/updates/LocalSyncUpdater.test.ts
 fi
+
+ensure_t3_connect_env
 
 log "Building macOS arm64 desktop app for $TARGET_TAG..."
 T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR="$REUSE_RM" \
