@@ -23429,5 +23429,13 @@
   "67556377589c9d88": "Link the MITMScope helper at ~/.local/bin/t3-mitmscope on this Mac.",
   "9439f92e920dda82": "mitmproxy mitmscope network proxy database folder MCP",
   "a71276406c845d28": "Open in separate window",
-  "aac2e84808fc71dd": "Could not open MITMScope. Check the service in Settings and retry."
+  "aac2e84808fc71dd": "Could not open MITMScope. Check the service in Settings and retry.",
+  "a11c683e1601747e": "Show traffic capture in the sidebar",
+  "61db45687fa4df9e": "Use the waveform icon at the bottom of the sidebar or press ⌥⌘T.",
+  "796bb44933ed666f": "MITMScope timed out. Refresh to check the service.",
+  "bb9d37e00b4486fe": "Restart MITMScope from its original client to apply this folder.",
+  "6c455f1f9c48c074": "Capture failed to start. Check the proxy port and control log.",
+  "e9ee40bd83fb8cf2": "Cannot reach MITMScope. Check the helper and control log.",
+  "a22223ae5b7e5ce1": "Restarting briefly interrupts shared capture. Refresh open consoles afterward.",
+  "122657b3bbff4f48": "Restart and apply"
 }

@@ -23570,5 +23570,13 @@
   "67556377589c9d88": "Länka MITMScope-hjälpprogrammet till ~/.local/bin/t3-mitmscope på denna Mac.",
   "9439f92e920dda82": "mitmproxy mitmscope nätverk proxy databas mapp MCP",
   "a71276406c845d28": "Öppna i separat fönster",
-  "aac2e84808fc71dd": "Det gick inte att öppna MITMScope. Kontrollera tjänsten i inställningarna och försök igen."
+  "aac2e84808fc71dd": "Det gick inte att öppna MITMScope. Kontrollera tjänsten i inställningarna och försök igen.",
+  "a11c683e1601747e": "Visa trafikinsamling i sidofältet",
+  "61db45687fa4df9e": "Klicka på vågikonen längst ned eller tryck på ⌥⌘T.",
+  "796bb44933ed666f": "MITMScope svarade inte i tid. Uppdatera för att kontrollera tjänsten.",
+  "bb9d37e00b4486fe": "Starta om MITMScope från den ursprungliga klienten för att använda mappen.",
+  "6c455f1f9c48c074": "Insamlingen kunde inte starta. Kontrollera proxyporten och kontrolloggen.",
+  "e9ee40bd83fb8cf2": "Kan inte nå MITMScope. Kontrollera hjälpprogrammet och kontrolloggen.",
+  "a22223ae5b7e5ce1": "Omstarten avbryter den delade insamlingen kort. Uppdatera sedan öppna konsoler.",
+  "122657b3bbff4f48": "Starta om och tillämpa"
 }

@@ -348,6 +348,7 @@ export const DesktopUpdateStateSchema = Schema.Struct({
 
 export const TRAFFIC_CAPTURE_PARTITION = "t3code-traffic-capture";
 export const DesktopTrafficCaptureAction = Schema.Literals([
+  "apply",
   "console",
   "popout",
   "status",
@@ -359,6 +360,7 @@ export const DesktopTrafficCaptureAction = Schema.Literals([
 ]);
 export type DesktopTrafficCaptureAction = typeof DesktopTrafficCaptureAction.Type;
 export const DesktopTrafficCaptureStateSchema = Schema.Struct({
+  error: Schema.optionalKey(Schema.Literals(["timeout", "unavailable", "manual", "start"])),
   autoStart: Schema.Boolean,
   directory: Schema.NonEmptyString,
   customDirectory: Schema.Boolean,

@@ -7,6 +7,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
+import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { desktopTrafficCapture } from "~/lib/desktopTrafficCapture";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
@@ -63,14 +64,29 @@ export function CaptureControls({
     try {
       const next = await request(action);
       setState(next);
-      if (action === "start" && !next?.running) setFailed(true);
+      if (action === "start" && !next?.running && !next?.error) setFailed(true);
     } catch {
       setFailed(true);
-    } finally {
-      setPending(false);
     }
+    setPending(false);
   }
 
+  // Both settings surfaces use the sidebar preference, independent of proxy startup.
+  //
+  // 两处设置共用侧边栏偏好，隐藏入口不会关闭抓包或自动启动。
+  const [hidden, setHidden] = useHiddenNavigationEntries();
+  const sidebarLabel = gt`Show traffic capture in the sidebar`;
+  const error = failed
+    ? gt`Could not update MITMScope. Check the service and folder permissions.`
+    : state?.error === "timeout"
+      ? gt`MITMScope timed out. Refresh to check the service.`
+      : state?.error === "manual"
+        ? gt`Restart MITMScope from its original client to apply this folder.`
+        : state?.error === "start"
+          ? gt`Capture failed to start. Check the proxy port and control log.`
+          : state?.error === "unavailable"
+            ? gt`Cannot reach MITMScope. Check the helper and control log.`
+            : null;
   const switching = state?.activeDirectory && state.activeDirectory !== state.directory;
   const autoStartLabel = gt`Start capture when T3 Code opens`;
   const navigate = useNavigate();
@@ -80,8 +96,8 @@ export function CaptureControls({
         devicePreference
         title={serviceName}
         description={
-          failed ? (
-            <span role="alert">{gt`Could not update MITMScope. Check the service and folder permissions.`}</span>
+          error ? (
+            <span role="alert">{error}</span>
           ) : state ? (
             state.running ? (
               gt`Running`
@@ -120,6 +136,24 @@ export function CaptureControls({
           </div>
         }
       />
+      <SettingsRow
+        devicePreference
+        title={sidebarLabel}
+        description={gt`Use the waveform icon at the bottom of the sidebar or press ⌥⌘T.`}
+        control={
+          <Switch
+            aria-label={sidebarLabel}
+            checked={!hidden.includes("trafficCapture")}
+            onCheckedChange={(checked) =>
+              setHidden((current) =>
+                checked
+                  ? current.filter((entry) => entry !== "trafficCapture")
+                  : [...current, "trafficCapture"],
+              )
+            }
+          />
+        }
+      />
       {state && (
         <>
           <SettingsRow
@@ -142,16 +176,26 @@ export function CaptureControls({
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="font-mono text-foreground break-all">{state.directory}</span>
                 {switching && (
-                  <span
-                    role="status"
-                    className="break-all"
-                  >{gt`Currently using ${state.activeDirectory}`}</span>
+                  <>
+                    <span
+                      role="status"
+                      className="break-all"
+                    >{gt`Currently using ${state.activeDirectory}`}</span>
+                    <span>{gt`Restarting briefly interrupts shared capture. Refresh open consoles afterward.`}</span>
+                  </>
                 )}
                 <span>{gt`The new folder takes effect when the MITMScope control service restarts. Existing data stays in place.`}</span>
               </span>
             }
             control={
               <div className="flex flex-wrap gap-2">
+                {switching && (
+                  <Button
+                    size="sm"
+                    disabled={pending}
+                    onClick={() => void update("apply")}
+                  >{gt`Restart and apply`}</Button>
+                )}
                 {state.customDirectory && (
                   <Button
                     size="sm"

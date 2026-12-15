@@ -23799,5 +23799,13 @@
   "67556377589c9d88": "Verknüpfe den MITMScope-Helfer auf diesem Mac unter ~/.local/bin/t3-mitmscope.",
   "9439f92e920dda82": "mitmproxy mitmscope Netzwerk Proxy Datenbank Ordner MCP",
   "a71276406c845d28": "In separatem Fenster öffnen",
-  "aac2e84808fc71dd": "MITMScope konnte nicht geöffnet werden. Prüfe den Dienst in den Einstellungen und versuche es erneut."
+  "aac2e84808fc71dd": "MITMScope konnte nicht geöffnet werden. Prüfe den Dienst in den Einstellungen und versuche es erneut.",
+  "a11c683e1601747e": "Mitschnitt in der Seitenleiste anzeigen",
+  "61db45687fa4df9e": "Unten auf das Wellensymbol klicken oder ⌥⌘T drücken.",
+  "796bb44933ed666f": "Zeitüberschreitung bei MITMScope. Zum Prüfen aktualisieren.",
+  "bb9d37e00b4486fe": "MITMScope im ursprünglichen Client neu starten, um den Ordner zu übernehmen.",
+  "6c455f1f9c48c074": "Mitschnitt fehlgeschlagen. Proxy-Port und Steuerungsprotokoll prüfen.",
+  "e9ee40bd83fb8cf2": "MITMScope nicht erreichbar. Hilfsprogramm und Steuerungsprotokoll prüfen.",
+  "a22223ae5b7e5ce1": "Der Neustart unterbricht den gemeinsamen Mitschnitt kurz. Danach offene Konsolen aktualisieren.",
+  "122657b3bbff4f48": "Neu starten und übernehmen"
 }

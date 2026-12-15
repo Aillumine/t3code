@@ -58,19 +58,18 @@ export function TrafficCapturePage() {
     setOpening(true);
     try {
       const state = await request?.("popout");
+      // Keep all outcomes on one cleanup path. Only a visible popout can replace this page.
+      //
+      // 避免提前返回或使用编译器不支持的 finally，独立窗口就绪后才离开当前抓包页。
       if (!state?.url) {
         toastManager.add({ type: "error", title: error });
-        return;
+      } else if (router.state.location.pathname === "/traffic-capture") {
+        await goBack();
       }
-      // Return to the workspace only after the second window is visible and the user is still here.
-      //
-      // 等独立窗口就绪再回到原工作页，避免加载失败或用户已切页时打断工作。
-      if (router.state.location.pathname === "/traffic-capture") await goBack();
     } catch {
       toastManager.add({ type: "error", title: error });
-    } finally {
-      setOpening(false);
     }
+    setOpening(false);
   }
 
   function attach(element: HTMLElement | null) {

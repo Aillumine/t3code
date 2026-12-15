@@ -23737,5 +23737,13 @@
   "67556377589c9d88": "Neste Mac, crie um link para o auxiliar do MITMScope em ~/.local/bin/t3-mitmscope.",
   "9439f92e920dda82": "mitmproxy mitmscope rede proxy banco de dados pasta MCP",
   "a71276406c845d28": "Abrir em uma janela separada",
-  "aac2e84808fc71dd": "Não foi possível abrir o MITMScope. Verifique o serviço nas configurações e tente novamente."
+  "aac2e84808fc71dd": "Não foi possível abrir o MITMScope. Verifique o serviço nas configurações e tente novamente.",
+  "a11c683e1601747e": "Mostrar captura de tráfego na barra lateral",
+  "61db45687fa4df9e": "Clique no ícone de onda na parte inferior ou pressione ⌥⌘T.",
+  "796bb44933ed666f": "O MITMScope não respondeu a tempo. Atualize para verificar o serviço.",
+  "bb9d37e00b4486fe": "Reinicie o MITMScope no cliente original para aplicar esta pasta.",
+  "6c455f1f9c48c074": "Falha ao iniciar a captura. Confira a porta do proxy e o log de controle.",
+  "e9ee40bd83fb8cf2": "Não foi possível acessar o MITMScope. Verifique o auxiliar e o log de controle.",
+  "a22223ae5b7e5ce1": "A reinicialização interrompe brevemente a captura compartilhada. Depois atualize os consoles abertos.",
+  "122657b3bbff4f48": "Reiniciar e aplicar"
 }

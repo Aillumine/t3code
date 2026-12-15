@@ -23729,5 +23729,13 @@
   "67556377589c9d88": "Enlaza el asistente de MITMScope en ~/.local/bin/t3-mitmscope en este Mac.",
   "9439f92e920dda82": "mitmproxy mitmscope red proxy base de datos carpeta MCP",
   "a71276406c845d28": "Abrir en otra ventana",
-  "aac2e84808fc71dd": "No se pudo abrir MITMScope. Comprueba el servicio en Ajustes y vuelve a intentarlo."
+  "aac2e84808fc71dd": "No se pudo abrir MITMScope. Comprueba el servicio en Ajustes y vuelve a intentarlo.",
+  "a11c683e1601747e": "Mostrar la captura de tráfico en la barra lateral",
+  "61db45687fa4df9e": "Pulsa el icono de onda en la parte inferior o usa ⌥⌘T.",
+  "796bb44933ed666f": "MITMScope no respondió a tiempo. Actualiza para comprobar el servicio.",
+  "bb9d37e00b4486fe": "Reinicia MITMScope desde el cliente original para aplicar esta carpeta.",
+  "6c455f1f9c48c074": "No se pudo iniciar la captura. Revisa el puerto proxy y el registro de control.",
+  "e9ee40bd83fb8cf2": "No se puede contactar con MITMScope. Revisa el asistente y el registro de control.",
+  "a22223ae5b7e5ce1": "El reinicio interrumpe brevemente la captura compartida. Después actualiza las consolas abiertas.",
+  "122657b3bbff4f48": "Reiniciar y aplicar"
 }

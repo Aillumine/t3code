@@ -25371,5 +25371,13 @@
   "67556377589c9d88": "Na tym Macu utwórz dowiązanie do programu pomocniczego MITMScope w ~/.local/bin/t3-mitmscope.",
   "9439f92e920dda82": "mitmproxy mitmscope sieć proxy baza danych folder MCP",
   "a71276406c845d28": "Otwórz w osobnym oknie",
-  "aac2e84808fc71dd": "Nie udało się otworzyć MITMScope. Sprawdź stan usługi w ustawieniach i spróbuj ponownie."
+  "aac2e84808fc71dd": "Nie udało się otworzyć MITMScope. Sprawdź stan usługi w ustawieniach i spróbuj ponownie.",
+  "a11c683e1601747e": "Pokaż przechwytywanie ruchu na pasku bocznym",
+  "61db45687fa4df9e": "Kliknij ikonę fali na dole paska lub naciśnij ⌥⌘T.",
+  "796bb44933ed666f": "Upłynął czas odpowiedzi MITMScope. Odśwież, aby sprawdzić usługę.",
+  "bb9d37e00b4486fe": "Uruchom ponownie MITMScope w pierwotnym kliencie, aby zastosować folder.",
+  "6c455f1f9c48c074": "Nie udało się rozpocząć przechwytywania. Sprawdź port proxy i dziennik sterowania.",
+  "e9ee40bd83fb8cf2": "Brak połączenia z MITMScope. Sprawdź pomocnika i dziennik sterowania.",
+  "a22223ae5b7e5ce1": "Restart na chwilę przerwie wspólne przechwytywanie. Następnie odśwież otwarte konsole.",
+  "122657b3bbff4f48": "Uruchom ponownie i zastosuj"
 }
